@@ -203,7 +203,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
         ...(isOwner || hasPrivilege(user, 'access_owner_loans') ? [
           { icon: HandCoins, label: t('nav.ownerLoans'), href: '/owner-loans' }
         ] : []),
-        ...((isOwner || isAdmin || hasPrivilege(user, 'access_reports')) ? [
+        ...(isOwner || hasPrivilege(user, 'access_reports') ? [
           { icon: BarChart3, label: t('nav.reports'), href: '/reports' }
         ] : []),
       ],

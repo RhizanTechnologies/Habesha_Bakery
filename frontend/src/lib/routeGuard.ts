@@ -146,6 +146,8 @@ export function isRouteAllowed(
       path.startsWith('/users/') ||
       path === '/customer-credits' ||
       path.startsWith('/customer-credits/') ||
+      path === '/transfers' ||
+      path.startsWith('/transfers/') ||
       path === '/customers' ||
       path.startsWith('/customers/') ||
       path === '/product-conversions' ||
@@ -170,6 +172,8 @@ export function isRouteAllowed(
     return (
       path === '/customer-credits' ||
       path.startsWith('/customer-credits/') ||
+      path === '/transfers' ||
+      path.startsWith('/transfers/') ||
       path === '/customers' ||
       path.startsWith('/customers/') ||
       path === '/product-conversions' ||
