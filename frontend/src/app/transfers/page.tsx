@@ -206,9 +206,9 @@ interface DispatchItemRow {
     setError(null);
 
     const [transfersRes, branchesRes, productsRes] = await Promise.all([
-      apiRequest<{ transfers: TransferItem[]; metrics: TransferMetrics; pagination?: PaginationData }>(endpoint, { skipCache: isForce }),
-      apiRequest<BranchOption[]>('/branches', { skipCache: isForce }),
-      apiRequest<ProductOption[]>('/products', { skipCache: isForce }),
+      apiRequest<{ transfers: TransferItem[]; metrics: TransferMetrics; pagination?: PaginationData }>(endpoint, { skipCache: true }),
+      apiRequest<BranchOption[]>('/transfers/branches', { skipCache: true }),
+      apiRequest<ProductOption[]>('/transfers/products', { skipCache: true }),
     ]);
 
     if (transfersRes.data) {

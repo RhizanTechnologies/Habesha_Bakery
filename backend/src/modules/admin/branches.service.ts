@@ -4,19 +4,19 @@ import type { ServiceResponse, ServiceResult } from '../../types/service-respons
 
 export class BranchesService {
   private static branchesCache: { timestamp: number; data: any[] } | null = null;
-  private static readonly CACHE_TTL_MS = 60 * 1000; // 60 seconds
+  private static readonly CACHE_TTL_MS = 0; // Disabled for real-time cross-user & multi-instance consistency
 
   public static clearCache() {
     BranchesService.branchesCache = null;
   }
 
   async getBranches(user?: { role: string; branchId?: string | null }): ServiceResult {
-    const isOwner = !user || user.role === 'OWNER';
-    if (isOwner && BranchesService.branchesCache && (Date.now() - BranchesService.branchesCache.timestamp) < BranchesService.CACHE_TTL_MS) {
+    const isGlobalViewer = !user || user.role === 'OWNER' || (user.role === 'ADMIN' && !user.branchId);
+    if (isGlobalViewer && BranchesService.CACHE_TTL_MS > 0 && BranchesService.branchesCache && (Date.now() - BranchesService.branchesCache.timestamp) < BranchesService.CACHE_TTL_MS) {
       return { data: BranchesService.branchesCache.data };
     }
 
-    if (isOwner) {
+    if (isGlobalViewer) {
       const list = await prisma.branch.findMany({ orderBy: { name: 'asc' } });
       
       // Ensure Hub branch always appears first, followed by alphabetical order

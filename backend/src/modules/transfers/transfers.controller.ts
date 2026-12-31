@@ -149,6 +149,20 @@ transfersRouter.get('/', requirePrivilege('access_transfers', 'OWNER', 'ADMIN', 
   }
 });
 
+// GET /api/transfers/branches - Active branches for origin/destination selection
+transfersRouter.get('/branches', requirePrivilege('access_transfers', 'OWNER', 'ADMIN', 'BRANCH_MANAGER', 'DRIVER', 'CASHIER'), async (_req: AuthRequest, res: Response) => {
+  try {
+    const branches = await prisma.branch.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true, code: true, isHub: true, isActive: true },
+      orderBy: [{ isHub: 'desc' }, { name: 'asc' }],
+    });
+    res.json(branches);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to fetch transfer branches' });
+  }
+});
+
 // GET /api/transfers/products - Products with available stock at origin branch
 transfersRouter.get('/products', async (req: AuthRequest, res: Response) => {
   try {
