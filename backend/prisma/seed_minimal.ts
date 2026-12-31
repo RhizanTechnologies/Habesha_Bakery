@@ -6,8 +6,13 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting Minimal Clean Setup (One Branch & One Owner)...');
 
-  // 1. Wipe any existing data
+  // 1. Wipe any existing data across all 39 models
   const tableNames = [
+    'TransferManifest',
+    'BranchProductStock',
+    'UploadedFile',
+    'PushSubscription',
+    'NotificationPreference',
     'CustomerCreditPayment',
     'CustomerCredit',
     'Customer',
@@ -17,6 +22,7 @@ async function main() {
     'LoanPayment',
     'Loan',
     'Expense',
+    'SupplierDeliveryPayment',
     'SupplierDelivery',
     'Supplier',
     'LeftoverRecord',
@@ -37,6 +43,7 @@ async function main() {
     'AttendanceRecord',
     'Notification',
     'User',
+    'CustomRole',
     'Branch',
     'Company',
     'SystemSetting',
@@ -77,7 +84,7 @@ async function main() {
   const passwordHash = await bcrypt.hash('password123', 10);
   const owner = await prisma.user.create({
     data: {
-      fullName: 'Hamza Owner',
+      fullName: 'Muhammed',
       phone: '0912345678',
       passwordHash,
       role: Role.OWNER,
