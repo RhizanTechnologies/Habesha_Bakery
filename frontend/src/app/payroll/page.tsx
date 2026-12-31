@@ -8,6 +8,7 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { PayrollNav } from "./PayrollNav";
 import { api } from "@/lib/axios";
 import { useAuth } from "@/context/AuthContext";
+import { hasPrivilege } from "@/lib/privileges";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -130,22 +131,20 @@ export default function PayrollPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<Tab>("RUN");
 
+  const canManagePayroll = !!user && (user.role === "OWNER" || user.role === "ADMIN" || hasPrivilege(user, "access_payroll"));
+
   useEffect(() => {
     if (!user) return;
-    if (user.role !== "OWNER") {
-      if (user.role === "ADMIN") {
-        router.push("/payroll/loans");
-      } else {
-        router.push("/production/history");
-      }
+    if (!canManagePayroll) {
+      router.push("/production/history");
       toast.error(t('payroll.toastUnauthorizedPayroll'));
     }
-  }, [user, router]);
+  }, [user, canManagePayroll, router]);
 
   const { data: users = [], isLoading: isLoadingUsers } = useQuery<User[]>({
     queryKey: ["payroll-users", selectedBranchId],
     placeholderData: (prev) => prev,
-    enabled: !!user && user.role === "OWNER",
+    enabled: canManagePayroll,
     queryFn: async () => {
       const params = selectedBranchId ? { branchId: selectedBranchId } : {};
       const { data } = await api.get("/users", { params });
@@ -156,7 +155,7 @@ export default function PayrollPage() {
   const { data: history = [], isLoading: isLoadingHistory } = useQuery<PayrollRecord[]>({
     queryKey: ["payroll-history", selectedBranchId],
     placeholderData: (prev) => prev,
-    enabled: !!user && user.role === "OWNER" && activeTab === "HISTORY",
+    enabled: canManagePayroll && activeTab === "HISTORY",
     queryFn: async () => {
       const params = selectedBranchId ? { branchId: selectedBranchId } : {};
       const { data } = await api.get("/payroll", { params });

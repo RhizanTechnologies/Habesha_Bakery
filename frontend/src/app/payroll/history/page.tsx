@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import DashboardLayout from "@/components/DashboardLayout";
 import { api } from "@/lib/axios";
 import { useAuth } from "@/context/AuthContext";
+import { hasPrivilege } from "@/lib/privileges";
 import { useBranch } from "@/context/BranchContext";
 import { Edit2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,17 +50,15 @@ export default function PayrollHistoryPage() {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
 
+  const canManagePayroll = !!user && (user.role === "OWNER" || user.role === "ADMIN" || hasPrivilege(user, "access_payroll"));
+
   useEffect(() => {
     if (!user) return;
-    if (user.role !== "OWNER") {
-      if (user.role === "ADMIN") {
-        router.push("/payroll/loans");
-      } else {
-        router.push("/production/history");
-      }
+    if (!canManagePayroll) {
+      router.push("/production/history");
       toast.error(t('payroll.toastUnauthorizedHistory'));
     }
-  }, [user, router]);
+  }, [user, canManagePayroll, router]);
 
   const [editingPayroll, setEditingPayroll] = useState<PayrollRecord | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -76,7 +75,7 @@ export default function PayrollHistoryPage() {
   const { data: pageResult, isLoading } = useQuery<{ items: PayrollRecord[]; meta?: any }>({
     queryKey: ["payroll-history", selectedBranchId, currentPage],
     placeholderData: (prev) => prev,
-    enabled: !!user && user.role === "OWNER",
+    enabled: canManagePayroll,
     queryFn: async () => {
       const params: any = { page: currentPage, limit: pageSize };
       if (selectedBranchId) params.branchId = selectedBranchId;

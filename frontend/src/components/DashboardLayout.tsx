@@ -216,10 +216,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
         ...((isOwner || isAdmin || hasPrivilege(user, 'access_attendance')) ? [
           { icon: Clock, label: t('nav.attendance') || 'Attendance', href: '/attendance' }
         ] : []),
-        ...(isOwner || hasPrivilege(user, 'access_payroll') ? [
+        ...(isOwner || isAdmin || hasPrivilege(user, 'access_payroll') ? [
           { icon: Banknote, label: t('nav.payroll'), href: '/payroll' }
-        ] : isAdmin ? [
-          { icon: Banknote, label: `${t('payroll.navLoans')} & ${t('payroll.navPenalties')}`, href: '/payroll/loans' }
         ] : []),
       ],
     },

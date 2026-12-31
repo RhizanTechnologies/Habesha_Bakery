@@ -123,7 +123,7 @@ export function isRouteAllowed(
 
   // 1. ADMIN
   if (role === 'ADMIN') {
-    // Admin is restricted from executive dashboard, branch setup, categories, product catalog, owner loans, reports, full monthly payroll, and role-materials mapping
+    // Admin is restricted from executive dashboard, branch setup, categories, product catalog, owner loans, reports, and role-materials mapping
     if (path === '/') return false;
     if (path === '/branches' || path.startsWith('/branches/')) return false;
     if (path === '/product-categories' || path.startsWith('/product-categories/')) return false;
@@ -131,9 +131,6 @@ export function isRouteAllowed(
     if (path === '/owner-loans' || path.startsWith('/owner-loans/')) return false;
     if (path === '/reports' || path.startsWith('/reports/')) return false;
     if (path === '/stock/role-materials') return false;
-    if (path === '/payroll' || (path.startsWith('/payroll/') && !path.startsWith('/payroll/loans') && !path.startsWith('/payroll/penalties'))) {
-      return false;
-    }
 
     // Allowed Admin routes:
     return (
@@ -143,6 +140,8 @@ export function isRouteAllowed(
       path.startsWith('/production/') ||
       path === '/daily-sessions' ||
       path.startsWith('/daily-sessions/') ||
+      path === '/payroll' ||
+      path.startsWith('/payroll/') ||
       path === '/users' ||
       path.startsWith('/users/') ||
       path === '/customer-credits' ||
