@@ -141,7 +141,9 @@ stockMovementsRouter.post('/', requireRole('OWNER', 'ADMIN', 'STOCK_KEEPER'), as
   }
   const body = { ...req.body };
   if (req.user?.role !== 'OWNER') {
-    body.autoConfirm = false;
+    if (body.autoConfirm === undefined) {
+      body.autoConfirm = true;
+    }
   }
   const result = await stockMovementsService.createStockMovement(body, req.user!.id, req.user?.role);
   if (result.error) {

@@ -284,7 +284,7 @@ export default function StockPage() {
       unitPrice: formData.get("unitPrice") ? Number(formData.get("unitPrice")) : 0,
       minStockLevel: formData.get("minStockLevel") ? Number(formData.get("minStockLevel")) : undefined,
       date: createDate || undefined,
-      autoConfirm: (effectiveLocation === 'HOME') ? true : isCreateAutoConfirm,
+      autoConfirm: true,
       loanInfo: !isEdit && isCreateLoan ? {
         isLoan: true,
         paidAmount: createPaidAmount !== "" ? Number(createPaidAmount) : 0,
@@ -303,11 +303,7 @@ export default function StockPage() {
         toast.success(t("stock.toastStockUpdated"));
       } else {
         await api.post("/stock-items", data);
-        if (effectiveLocation === 'HOME' || isCreateAutoConfirm || Number(formData.get("currentQuantity")) === 0) {
-          toast.success(t("stock.toastStockCreated"));
-        } else {
-          toast.success(t('stock.toastInwardAwaitingVerification', { name: formData.get("name") as string }));
-        }
+        toast.success(t("stock.toastStockCreated"));
       }
       setIsAddOpen(false);
       setEditingItem(null);
@@ -349,7 +345,7 @@ export default function StockPage() {
     }
 
     const isTargetHome = addingItem.location === 'HOME' || effectiveLocation === 'HOME';
-    const effectiveAutoConfirm = (isOwner && isTargetHome) ? true : (isOwner ? isAutoConfirm : false);
+    const effectiveAutoConfirm = true;
     setIsSubmitting(true);
     try {
       await api.post(`/stock-items/${addingItem.id}/add`, {
@@ -1286,22 +1282,6 @@ export default function StockPage() {
                     )}
                   </div>
                 )}
-                {effectiveLocation === 'MAIN' && isOwner && !editingItem && (
-                  <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200 mt-1">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input 
-                        type="checkbox" 
-                        checked={isCreateAutoConfirm} 
-                        onChange={(e) => setIsCreateAutoConfirm(e.target.checked)} 
-                        className="rounded border-zinc-300 text-[#4A2E1B] focus:ring-[#4A2E1B] w-4 h-4"
-                      />
-                      <span className="text-xs font-bold text-zinc-800">{t('stock.autoConfirmPrompt')}</span>
-                    </label>
-                    <p className="text-[10px] text-zinc-500 mt-1 pl-6">
-                      {isCreateAutoConfirm ? t('stock.autoConfirmDesc') : t('stock.awaitingVerificationDesc')}
-                    </p>
-                  </div>
-                )}
               </div>
               <DialogFooter className="flex flex-col sm:flex-row gap-2 w-full pt-3">
                 <Button
@@ -1480,22 +1460,6 @@ export default function StockPage() {
                   </div>
                 )}  </div>
 
-                {isOwner && effectiveLocation !== 'HOME' && addingItem.location !== 'HOME' && (
-                  <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input 
-                        type="checkbox" 
-                        checked={isAutoConfirm} 
-                        onChange={(e) => setIsAutoConfirm(e.target.checked)} 
-                        className="rounded border-zinc-300 text-[#4A2E1B] focus:ring-[#4A2E1B] w-4 h-4"
-                      />
-                      <span className="text-xs font-bold text-zinc-800">{t('stock.autoConfirmPrompt')}</span>
-                    </label>
-                    <p className="text-[10px] text-zinc-500 mt-1 pl-6">
-                      {isAutoConfirm ? t('stock.autoConfirmDesc') : t('stock.awaitingVerificationDesc')}
-                    </p>
-                  </div>
-                )}
               </div>
               <DialogFooter className="flex flex-col sm:flex-row gap-2 w-full pt-2">
                 <Button

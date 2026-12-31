@@ -189,7 +189,7 @@ export class StockMovementsService {
         }
       }
 
-      const isAuto = isHome ? true : (autoConfirm === true || type !== 'IN');
+      const isAuto = isHome ? true : (autoConfirm !== false && autoConfirm !== 'false');
       const movementStatus = isAuto ? 'CONFIRMED' : 'PENDING_CONFIRMATION';
 
       if (isAuto) {

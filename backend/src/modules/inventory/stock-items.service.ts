@@ -116,7 +116,7 @@ export class StockItemsService {
     const { branchId, location, name, nameLatin, category, categoryLatin, unitType, currentQuantity, minStockLevel, unitPrice, loanInfo, date, allowedRoles, autoConfirm } = body;
     const targetLocation = (location === 'HOME' && userRole === 'OWNER') ? 'HOME' : 'MAIN';
     const isHome = targetLocation === 'HOME';
-    const effectiveAutoConfirm = isHome ? true : (userRole === 'OWNER' ? (autoConfirm === true || autoConfirm === 'true') : false);
+    const effectiveAutoConfirm = isHome ? true : (autoConfirm === false || autoConfirm === 'false' ? false : true);
 
     let bid = (branchId as string) || userBranchId || undefined;
     if (!bid) {
@@ -571,7 +571,7 @@ export class StockItemsService {
     reason?: string,
     loanInfo?: { isLoan?: boolean; paidAmount?: number; supplierName?: string },
     newUnitPrice?: number | string,
-    autoConfirm: boolean = false,
+    autoConfirm: boolean = true,
     date?: string | Date,
     userRole?: string
   ): ServiceResult {
