@@ -4,7 +4,7 @@ import { ProductsService } from './products.service.js';
 
 export class ProductCategoriesService {
   private static categoriesCache = new Map<string, { timestamp: number; data: any }>();
-  private static readonly CACHE_TTL_MS = 60 * 1000; // 60 seconds
+  private static readonly CACHE_TTL_MS = 0; // Disabled so all users & serverless instances always see live category counts
 
   public static clearCache() {
     ProductCategoriesService.categoriesCache.clear();

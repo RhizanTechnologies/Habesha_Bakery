@@ -25,7 +25,7 @@ export class ProductsService {
   private static stockMapCache = new Map<string, { timestamp: number; data: Map<string, number> }>();
   private static productsResultCache = new Map<string, { timestamp: number; data: any[] }>();
   private static branchStocksCache = new Map<string, { timestamp: number; data: Map<string, BranchStockItem[]> }>();
-  private static readonly CACHE_TTL_MS = 30 * 1000; // 30 seconds
+  private static readonly CACHE_TTL_MS = 0; // Disabled so all users & serverless instances always see live stock and products
 
   public static clearCache() {
     ProductsService.stockMapCache.clear();

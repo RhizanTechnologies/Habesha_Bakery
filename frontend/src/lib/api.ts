@@ -17,8 +17,8 @@ interface CacheEntry {
 const apiCache = new Map<string, CacheEntry>();
 const inFlightRequests = new Map<string, Promise<{ data?: any; error?: string }>>();
 
-// Default cache TTL in milliseconds for GET requests
-export const DEFAULT_CACHE_TTL_MS = 60_000; // 60 seconds
+// Default cache TTL in milliseconds for GET requests (0 = always fetch fresh data from server)
+export const DEFAULT_CACHE_TTL_MS = 0;
 
 // Endpoints that should NOT be cached automatically
 const NON_CACHEABLE_ENDPOINTS = [
@@ -37,7 +37,8 @@ const MUTATION_INVALIDATION_RULES: Record<string, string[]> = {
   '/payroll': ['/payroll', '/dashboard'],
   '/stock': ['/stock', '/production', '/dashboard'],
   '/products': ['/products', '/production', '/stock', '/dashboard'],
-  '/branches': ['/branches', '/dashboard'],
+  '/branches': ['/branches', '/transfers', '/dashboard'],
+  '/transfers': ['/transfers', '/products', '/stock', '/dashboard', '/reports'],
   '/suppliers': ['/suppliers', '/stock'],
   '/users': ['/users', '/dashboard', '/attendance'],
 };
@@ -72,7 +73,8 @@ export function getCachedApiData<T = any>(endpoint: string): T | null {
     typeof window !== 'undefined'
       ? localStorage.getItem('token') || localStorage.getItem('habesha_token')
       : null;
-  const cacheKey = `${token ? 'auth' : 'anon'}:GET:${endpoint}`;
+  const userTag = token ? token.slice(-12) : 'anon';
+  const cacheKey = `${userTag}:GET:${endpoint}`;
   const cached = apiCache.get(cacheKey);
   if (cached && cached.expiry > Date.now()) {
     return cached.data as T;
@@ -88,7 +90,8 @@ export function setCachedApiData<T = any>(endpoint: string, data: T, ttlMs: numb
     typeof window !== 'undefined'
       ? localStorage.getItem('token') || localStorage.getItem('habesha_token')
       : null;
-  const cacheKey = `${token ? 'auth' : 'anon'}:GET:${endpoint}`;
+  const userTag = token ? token.slice(-12) : 'anon';
+  const cacheKey = `${userTag}:GET:${endpoint}`;
   apiCache.set(cacheKey, { data, expiry: Date.now() + ttlMs });
 }
 

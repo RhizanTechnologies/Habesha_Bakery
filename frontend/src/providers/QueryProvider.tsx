@@ -9,11 +9,11 @@ export default function QueryProvider({ children }: { children: React.ReactNode 
       new QueryClient({
         defaultOptions: {
           queries: {
-            refetchOnWindowFocus: false,
-            refetchOnMount: true,
+            refetchOnWindowFocus: true,
+            refetchOnMount: 'always',
             refetchOnReconnect: true,
-            staleTime: 5 * 1000, // 5s staleTime allows smooth instant cached render, but refreshes promptly when stale
-            gcTime: 15 * 60 * 1000, // Keep in memory cache for 15 minutes
+            staleTime: 0, // Always revalidate in background so multi-user updates sync immediately
+            gcTime: 10 * 60 * 1000, // Keep in memory cache for 10 minutes for instant UI render
             retry: 1, // Avoid long waits on retries
           },
         },
