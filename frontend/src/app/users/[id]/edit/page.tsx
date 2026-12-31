@@ -230,7 +230,6 @@ export default function EditUserPage() {
       if (!formData.get("dailyExpense")) formData.delete("dailyExpense");
       if (!formData.get("startDate")) formData.delete("startDate");
       if (!formData.get("lastPaidDate")) formData.delete("lastPaidDate");
-      if (!formData.get("branchId")) formData.delete("branchId");
       if (!formData.get("shift")) formData.delete("shift");
 
       // Don't update password if empty

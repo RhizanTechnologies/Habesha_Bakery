@@ -464,6 +464,9 @@ export class UsersService {
     }
     data.role = effectiveRole;
     data.customRoleId = effectiveCustomRoleId;
+    if (branchId !== undefined) {
+      data.branchId = effectiveBranchId;
+    }
     if (permissions !== undefined) {
       if (Array.isArray(permissions)) {
         data.permissions = permissions;
