@@ -396,6 +396,35 @@ export default function NewUserPage() {
               </div>
             </div>
 
+            {/* Per-User Check-In & Check-Out Times */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[#4A2E1B] block">
+                  {l("የመግቢያ ሰዓት (Check-In)", "Yeroo Seensaa (Check-In)", "Check-In Time (Expected)")}
+                </label>
+                <Input
+                  name="checkInTime"
+                  type="time"
+                  onChange={() => setIsFormChanged(true)}
+                  className="bg-[#FAF7EE] border-[#EDE4D5] rounded-xl h-10 text-sm font-mono"
+                />
+                <p className="text-[10px] text-[#8C7361]">
+                  {l("የዘገየበት ደቂቃ በዚህ ሰዓት መሠረት ይሰላል (ባዶ ከሆነ የድርጅቱ ሰዓት ይጠቀማል)", "Yeroon barfachuu sa'aatii kanaan shallagama", "Lateness is calculated against this time (falls back to company rule if empty).")}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[#4A2E1B] block">
+                  {l("የመውጫ ሰዓት (Check-Out)", "Yeroo Ba'iinsaa (Check-Out)", "Check-Out Time (Expected)")}
+                </label>
+                <Input
+                  name="checkOutTime"
+                  type="time"
+                  onChange={() => setIsFormChanged(true)}
+                  className="bg-[#FAF7EE] border-[#EDE4D5] rounded-xl h-10 text-sm font-mono"
+                />
+              </div>
+            </div>
+
             {/* Requires Face Check-In Toggle */}
             <div className="pt-2">
               <input type="hidden" name="requiresAttendance" value={requiresAttendance ? "true" : "false"} />

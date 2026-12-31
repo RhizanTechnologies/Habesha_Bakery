@@ -226,7 +226,21 @@ attendanceRouter.post('/punch', async (req: Request, res: Response) => {
 
     if (type === 'PUNCH_IN') {
       const rules = await getCompanyAttendanceRules();
-      if (userShift === 'DAY') {
+      const userCustomCheckIn = (user as any).checkInTime as string | null | undefined;
+      const hasCustomCheckIn = Boolean(userCustomCheckIn && /^([01]?\d|2[0-3]):([0-5]\d)$/.test(userCustomCheckIn.trim()));
+
+      if (hasCustomCheckIn) {
+        const endMinutes = parseTimeToMinutes(userCustomCheckIn, 6 * 60 + 30);
+        let actualMinutes = hours * 60 + minutes;
+        // Handle overnight shift if user's expected check-in is in the evening (>= 18:00) and punch is after midnight
+        if (endMinutes >= 18 * 60 && hours < 6) {
+          actualMinutes += 24 * 60;
+        }
+        if (actualMinutes > endMinutes) {
+          isLate = true;
+          lateMinutes = actualMinutes - endMinutes;
+        }
+      } else if (userShift === 'DAY') {
         const endMinutes = parseTimeToMinutes(rules.dayCheckInEnd, 6 * 60 + 30);
         const actualMinutes = hours * 60 + minutes;
         if (actualMinutes > endMinutes) {
@@ -380,6 +394,8 @@ attendanceRouter.get('/staff-list', async (req: Request, res: Response) => {
         branchId: true,
         attendancePin: true,
         requiresAttendance: true,
+        checkInTime: true,
+        checkOutTime: true,
         branch: {
           select: {
             id: true,

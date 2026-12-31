@@ -47,6 +47,8 @@ interface UserData {
   avatarUrl?: string | null;
   filesUrl: string | null;
   requiresAttendance?: boolean;
+  checkInTime?: string | null;
+  checkOutTime?: string | null;
   customRoleId?: string | null;
   customRole?: {
     id: string;
@@ -99,6 +101,8 @@ export default function EditUserPage() {
   const [selectedBranchId, setSelectedBranchId] = useState<string>("");
   const [selectedRole, setSelectedRole] = useState<string>("");
   const [requiresAttendance, setRequiresAttendance] = useState<boolean>(true);
+  const [checkInTimeVal, setCheckInTimeVal] = useState<string>("");
+  const [checkOutTimeVal, setCheckOutTimeVal] = useState<string>("");
   const [startDateVal, setStartDateVal] = useState<string>("");
   const [lastPaidDateVal, setLastPaidDateVal] = useState<string>("");
   const [lastPaidTouched, setLastPaidTouched] = useState<boolean>(false);
@@ -149,6 +153,8 @@ export default function EditUserPage() {
           const initialRole = res.data.customRoleId ? `CUSTOM_${res.data.customRoleId}` : (res.data.role || "");
           setSelectedRole(initialRole);
           setRequiresAttendance(res.data.requiresAttendance !== false);
+          setCheckInTimeVal(res.data.checkInTime || "");
+          setCheckOutTimeVal(res.data.checkOutTime || "");
           if (res.data.startDate) setStartDateVal(res.data.startDate.split("T")[0]);
           if (res.data.lastPaidDate) setLastPaidDateVal(res.data.lastPaidDate.split("T")[0]);
         } else {
@@ -583,6 +589,45 @@ export default function EditUserPage() {
                 </select>
               </div>
             </div>
+
+            {/* Per-User Check-In & Check-Out Times */}
+            {userData.role !== 'OWNER' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#4A2E1B] block">
+                    {l("የመግቢያ ሰዓት (Check-In)", "Yeroo Seensaa (Check-In)", "Check-In Time (Expected)")}
+                  </label>
+                  <Input
+                    name="checkInTime"
+                    type="time"
+                    value={checkInTimeVal}
+                    onChange={(e) => {
+                      setCheckInTimeVal(e.target.value);
+                      setIsFormChanged(true);
+                    }}
+                    className="bg-[#FAF7EE] border-[#EDE4D5] rounded-xl h-10 text-sm font-mono"
+                  />
+                  <p className="text-[10px] text-[#8C7361]">
+                    {l("የዘገየበት ደቂቃ በዚህ ሰዓት መሠረት ይሰላል (ባዶ ከሆነ የድርጅቱ ሰዓት ይጠቀማል)", "Yeroon barfachuu sa'aatii kanaan shallagama", "Lateness is calculated against this time (falls back to company rule if empty).")}
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#4A2E1B] block">
+                    {l("የመውጫ ሰዓት (Check-Out)", "Yeroo Ba'iinsaa (Check-Out)", "Check-Out Time (Expected)")}
+                  </label>
+                  <Input
+                    name="checkOutTime"
+                    type="time"
+                    value={checkOutTimeVal}
+                    onChange={(e) => {
+                      setCheckOutTimeVal(e.target.value);
+                      setIsFormChanged(true);
+                    }}
+                    className="bg-[#FAF7EE] border-[#EDE4D5] rounded-xl h-10 text-sm font-mono"
+                  />
+                </div>
+              </div>
+            )}
 
             {/* Requires Face Check-In Toggle */}
             {userData.role !== 'OWNER' && (

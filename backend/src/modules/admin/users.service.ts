@@ -18,6 +18,8 @@ const userSelect = {
   lastPaidDate: true,
   shift: true,
   requiresAttendance: true,
+  checkInTime: true,
+  checkOutTime: true,
   avatarUrl: true,
   filesUrl: true,
   customRole: {
@@ -242,6 +244,8 @@ export class UsersService {
       lastPaidDate,
       shift,
       requiresAttendance,
+      checkInTime,
+      checkOutTime,
       filesUrl: bodyFilesUrl,
       avatarUrl,
     } = body;
@@ -344,6 +348,8 @@ export class UsersService {
         lastPaidDate: lastPaidDate ? new Date(lastPaidDate) : undefined,
         shift: shift === 'DAY' || shift === 'NIGHT' ? shift : undefined,
         requiresAttendance: requiresAttendance === undefined ? true : (requiresAttendance === true || requiresAttendance === 'true'),
+        checkInTime: typeof checkInTime === 'string' && /^\d{1,2}:\d{2}$/.test(checkInTime.trim()) ? checkInTime.trim() : null,
+        checkOutTime: typeof checkOutTime === 'string' && /^\d{1,2}:\d{2}$/.test(checkOutTime.trim()) ? checkOutTime.trim() : null,
         avatarUrl: typeof avatarUrl === 'string' ? avatarUrl.trim() || undefined : undefined,
         filesUrl: finalFilesUrl?.trim() || undefined,
       },
@@ -375,6 +381,8 @@ export class UsersService {
       lastPaidDate,
       shift,
       requiresAttendance,
+      checkInTime,
+      checkOutTime,
       filesUrl: bodyFilesUrl,
       avatarUrl,
     } = body;
@@ -487,6 +495,12 @@ export class UsersService {
     else if (shift === null || shift === '') data.shift = null;
     if (requiresAttendance !== undefined) {
       data.requiresAttendance = requiresAttendance === true || requiresAttendance === 'true';
+    }
+    if (checkInTime !== undefined) {
+      data.checkInTime = typeof checkInTime === 'string' && /^\d{1,2}:\d{2}$/.test(checkInTime.trim()) ? checkInTime.trim() : null;
+    }
+    if (checkOutTime !== undefined) {
+      data.checkOutTime = typeof checkOutTime === 'string' && /^\d{1,2}:\d{2}$/.test(checkOutTime.trim()) ? checkOutTime.trim() : null;
     }
     if (avatarUrl !== undefined) {
       data.avatarUrl = typeof avatarUrl === 'string' ? avatarUrl.trim() || null : null;

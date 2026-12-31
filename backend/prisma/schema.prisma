@@ -207,6 +207,8 @@ model User {
   filesUrl      String?   // Identification document (PDF)
   attendancePin String?   @default("1234")
   requiresAttendance Boolean @default(true)
+  checkInTime   String?   // Optional per-user expected check-in time in HH:mm (24h, e.g. "06:30")
+  checkOutTime  String?   // Optional per-user expected check-out time in HH:mm (24h, e.g. "18:00")
   customRoleId  String?
   customRole    CustomRole? @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
   permissions   String[]    @default([])
