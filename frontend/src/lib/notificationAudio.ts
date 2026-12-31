@@ -9,6 +9,7 @@ export type SoundTheme = 'CHIME' | 'BELL' | 'POP' | 'ALARM';
 export type VibrationIntensity = 'normal' | 'double' | 'urgent';
 
 let audioCtx: AudioContext | null = null;
+let audioUnlocked = false;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -25,6 +26,24 @@ function getAudioContext(): AudioContext | null {
   } catch {
     return null;
   }
+}
+
+// Unlock Web Audio API on first user gesture so background notification chimes work reliably on mobile & desktop
+if (typeof window !== 'undefined') {
+  const unlockAudio = () => {
+    if (audioUnlocked) return;
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().then(() => {
+        audioUnlocked = true;
+      }).catch(() => {});
+    } else if (ctx) {
+      audioUnlocked = true;
+    }
+  };
+  window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+  window.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
+  window.addEventListener('keydown', unlockAudio, { once: true, passive: true });
 }
 
 /**

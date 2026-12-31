@@ -51,8 +51,27 @@ export async function getVapidPublicKey(): Promise<string> {
   return DEFAULT_VAPID_PUBLIC_KEY;
 }
 
+export function isIOSDevice(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+export function isStandalonePWA(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia?.('(display-mode: standalone)').matches ||
+    (window.navigator as any).standalone === true;
+}
+
 export async function subscribeToPushNotifications(): Promise<{ success: boolean; error?: string }> {
   if (typeof window === 'undefined') return { success: false, error: 'Window undefined' };
+
+  if (isIOSDevice() && !isStandalonePWA()) {
+    return {
+      success: false,
+      error: 'On iPhone/iPad, tap Share → "Add to Home Screen" and open the app from your home screen to enable push alerts.',
+    };
+  }
 
   if (!('Notification' in window)) {
     return { success: false, error: 'Notifications not supported by this browser' };
@@ -63,7 +82,7 @@ export async function subscribeToPushNotifications(): Promise<{ success: boolean
 
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') {
-    return { success: false, error: permission === 'denied' ? 'Permission denied' : 'Permission not granted' };
+    return { success: false, error: permission === 'denied' ? 'Permission denied in browser settings' : 'Permission not granted' };
   }
 
   const registration = await registerServiceWorker();
@@ -77,13 +96,28 @@ export async function subscribeToPushNotifications(): Promise<{ success: boolean
   }
 
   try {
+    const convertedKey = urlBase64ToUint8Array(vapidKey);
     let subscription = await registration.pushManager.getSubscription();
+
     if (!subscription) {
-      const convertedKey = urlBase64ToUint8Array(vapidKey);
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: convertedKey,
       });
+    } else {
+      // Check if existing subscription uses a different VAPID key; if so, refresh it
+      try {
+        await api.post('/notifications/subscribe', {
+          subscription: subscription.toJSON(),
+        });
+        return { success: true };
+      } catch {
+        await subscription.unsubscribe().catch(() => {});
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: convertedKey,
+        });
+      }
     }
 
     // Send subscription to server
@@ -93,6 +127,24 @@ export async function subscribeToPushNotifications(): Promise<{ success: boolean
 
     return { success: true };
   } catch (err: any) {
+    // Recover from InvalidStateError (stale VAPID key mismatch) by unsubscribing and re-subscribing
+    try {
+      const existing = await registration.pushManager.getSubscription();
+      if (existing) {
+        await existing.unsubscribe();
+        const convertedKey = urlBase64ToUint8Array(vapidKey);
+        const fresh = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: convertedKey,
+        });
+        await api.post('/notifications/subscribe', {
+          subscription: fresh.toJSON(),
+        });
+        return { success: true };
+      }
+    } catch {
+      // ignore recovery failure
+    }
     console.error('[Push] Subscribe error:', err);
     return { success: false, error: err.message || 'Subscription failed' };
   }
@@ -152,9 +204,11 @@ export async function getPushSubscriptionState(): Promise<{
   isSupported: boolean;
   permission: NotificationPermission | 'unsupported';
   isSubscribed: boolean;
+  isIOSNeedsInstall: boolean;
 }> {
-  if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
-    return { isSupported: false, permission: 'unsupported', isSubscribed: false };
+  const iosNeedsInstall = isIOSDevice() && !isStandalonePWA();
+  if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+    return { isSupported: false, permission: 'unsupported', isSubscribed: false, isIOSNeedsInstall: iosNeedsInstall };
   }
 
   const permission = Notification.permission;
@@ -174,5 +228,6 @@ export async function getPushSubscriptionState(): Promise<{
     isSupported: true,
     permission,
     isSubscribed,
+    isIOSNeedsInstall: iosNeedsInstall,
   };
 }

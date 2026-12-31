@@ -2498,6 +2498,16 @@ export const am: TranslationDictionary = {
     // Password reset
     passwordResetRequestedTitle: "የይለፍ ቃል መቀየሪያ ጥያቄ",
     passwordResetRequestedBody: "{employeeName} ({phone}) የይለፍ ቃል ዳግም እንዲጀመር ጠይቋል።",
+
+    // Additional stock, credit, and conversion notifications
+    stockAddedTitle: "ክምችት ተጨምሯል",
+    stockAddedBody: "{addedBy} {quantity} {unit} \"{itemName}\" ጨምሯል።",
+    stockAdjustedTitle: "ክምችት ተስተካክሏል",
+    stockAdjustedBody: "{adjustedBy} \"{itemName}\" ከ {oldQuantity} ወደ {newQuantity} አስተካክሏል።",
+    customerCreditCreatedTitle: "የደንበኛ ብድር ተመዝግቧል",
+    customerCreditCreatedBody: "ለ {customerName} ({branchName}) የ {amount} ብር ብድር ተመዝግቧል።",
+    productConversionCreatedTitle: "የምርት ልውውጥ ተመዝግቧል",
+    productConversionCreatedBody: "{fromQuantity} {fromProductName} ወደ {toQuantity} {toProductName} ተቀይሯል።",
   },
   pwa: {
     installApp: "መተግበሪያውን ጫን",

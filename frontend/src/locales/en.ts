@@ -2496,6 +2496,16 @@ export const en = {
     // Password reset
     passwordResetRequestedTitle: "Password Reset Request",
     passwordResetRequestedBody: "{employeeName} ({phone}) requested a password reset.",
+
+    // Additional stock, credit, and conversion notifications
+    stockAddedTitle: "Stock Added",
+    stockAddedBody: "{addedBy} added {quantity} {unit} of \"{itemName}\".",
+    stockAdjustedTitle: "Stock Adjusted",
+    stockAdjustedBody: "{adjustedBy} adjusted \"{itemName}\" from {oldQuantity} to {newQuantity}.",
+    customerCreditCreatedTitle: "Customer Credit Recorded",
+    customerCreditCreatedBody: "Credit of {amount} ETB recorded for {customerName} ({branchName}).",
+    productConversionCreatedTitle: "Product Conversion Logged",
+    productConversionCreatedBody: "Converted {fromQuantity} {fromProductName} into {toQuantity} {toProductName}.",
   },
   pwa: {
     installApp: "Install App",

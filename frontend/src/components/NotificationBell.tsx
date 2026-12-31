@@ -62,10 +62,12 @@ export default function NotificationBell() {
     isSupported: boolean;
     permission: NotificationPermission | 'unsupported';
     isSubscribed: boolean;
+    isIOSNeedsInstall?: boolean;
   }>({
     isSupported: false,
     permission: 'unsupported',
     isSubscribed: false,
+    isIOSNeedsInstall: false,
   });
   const [isSubscribing, setIsSubscribing] = useState<boolean>(false);
   const [isTesting, setIsTesting] = useState<boolean>(false);
@@ -73,6 +75,11 @@ export default function NotificationBell() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const knownIdsRef = useRef<Set<string>>(new Set());
   const initialLoadDoneRef = useRef(false);
+  const pathnameRef = useRef(pathname);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
 
   // Load push status, register service worker, and auto-sync subscription on mount
   useEffect(() => {
@@ -109,7 +116,7 @@ export default function NotificationBell() {
 
             // Do not pop up intrusive toast or sound if the user is already on the target page
             const targetPath = item.link ? sanitizeNotificationLink(item.link).split('?')[0] : '';
-            const currentPath = pathname ? pathname.split('?')[0] : '';
+            const currentPath = pathnameRef.current ? pathnameRef.current.split('?')[0] : '';
             const isAlreadyOnPage = Boolean(
               targetPath &&
               (currentPath === targetPath || (targetPath !== '/' && currentPath.startsWith(targetPath)))
@@ -272,8 +279,14 @@ export default function NotificationBell() {
       const res = await subscribeToPushNotifications();
       const nextState = await getPushSubscriptionState();
       setPushStatus(nextState);
-    } catch (err) {
+      if (res.success) {
+        toast.success(t('notifications.pushEnabled') || 'Phone Alerts Active');
+      } else if (res.error) {
+        toast.error(res.error);
+      }
+    } catch (err: any) {
       console.error('Failed to enable push notifications:', err);
+      toast.error(err?.message || 'Failed to enable push notifications');
     } finally {
       setIsSubscribing(false);
     }
@@ -284,10 +297,12 @@ export default function NotificationBell() {
     try {
       await api.post('/notifications/test');
       setTestSent(true);
+      toast.success(t('notifications.testSent') || 'Test Sent!');
       setTimeout(() => setTestSent(false), 3000);
       fetchNotifications();
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to send test push:', err);
+      toast.error(err?.response?.data?.error || 'Failed to send test notification');
     } finally {
       setIsTesting(false);
     }
@@ -406,6 +421,16 @@ export default function NotificationBell() {
                 </button>
               </div>
             </div>
+
+            {/* iOS Safari Install Prompt for Push */}
+            {pushStatus.isIOSNeedsInstall && (
+              <div className="px-3.5 py-2.5 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border-b border-amber-100/80 dark:border-amber-900/40 flex items-start gap-2 text-xs">
+                <Smartphone className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <span className="text-gray-800 dark:text-gray-200 leading-snug">
+                  <strong>iPhone / iPad:</strong> Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> and open from your home screen to enable push alerts.
+                </span>
+              </div>
+            )}
 
             {/* Web Push Prompt Banner */}
             {pushStatus.isSupported && (

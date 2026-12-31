@@ -93,11 +93,12 @@ self.addEventListener('push', function (event) {
     vibrate: [300, 100, 300, 100, 300],
     tag: payload.id || `${payload.type || 'alert'}-${Date.now()}`,
     renotify: true,
-    requireInteraction: true,
   };
 
   event.waitUntil(
-    self.registration.showNotification(title, options).then(() => {
+    self.registration.showNotification(title, options).catch(() =>
+      self.registration.showNotification(title, { body: body, data: { link: payload.link || '/' } })
+    ).then(() => {
       return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
         for (const client of clientList) {
           client.postMessage({
@@ -123,7 +124,9 @@ self.addEventListener('notificationclick', function (event) {
       for (let i = 0; i < clientList.length; i++) {
         const client = clientList[i];
         if ('focus' in client) {
-          client.navigate(targetLink);
+          if (typeof client.navigate === 'function') {
+            client.navigate(targetLink).catch(() => {});
+          }
           return client.focus();
         }
       }

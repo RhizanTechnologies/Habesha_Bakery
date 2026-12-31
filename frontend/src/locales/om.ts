@@ -2498,6 +2498,16 @@ export const om: TranslationDictionary = {
     // Password reset
     passwordResetRequestedTitle: "Gaaffii Jecha Icchitii Haaromsuu",
     passwordResetRequestedBody: "{employeeName} ({phone}) jechi icciitii akka haaromfamu gaafateera.",
+
+    // Additional stock, credit, and conversion notifications
+    stockAddedTitle: "Kuusaan Dabalamera",
+    stockAddedBody: "{addedBy} \"{itemName}\" {quantity} {unit} dabaleera.",
+    stockAdjustedTitle: "Kuusaan Sirreeffameera",
+    stockAdjustedBody: "{adjustedBy} \"{itemName}\" {oldQuantity} irraa gara {newQuantity} sirreesseera.",
+    customerCreditCreatedTitle: "Liqiin Maamilaa Galmaa'eera",
+    customerCreditCreatedBody: "Maamila {customerName} ({branchName}) tiif liqiin qarshii {amount} galmaa'eera.",
+    productConversionCreatedTitle: "Jijjiirraan Oomishaa Galmaa'eera",
+    productConversionCreatedBody: "{fromQuantity} {fromProductName} gara {toQuantity} {toProductName} jijjiirameera.",
   },
   pwa: {
     installApp: "Appii Fe'i",
