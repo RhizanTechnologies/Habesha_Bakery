@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/axios';
+import { formatEthTime } from '@/lib/ethiopianDate';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
@@ -418,7 +419,7 @@ export default function MobileSambusaStation() {
                     </div>
 
                     <div className="text-[10px] text-zinc-500 text-right font-mono">
-                      {new Date(b.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {formatEthTime(b.createdAt, false)}
                     </div>
                   </div>
                 ))}

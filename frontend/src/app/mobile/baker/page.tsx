@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { formatEthTime } from '@/lib/ethiopianDate';
 import { api } from '@/lib/axios';
 import { toast } from 'sonner';
 import {
@@ -530,7 +531,7 @@ export default function MobileBakerStation() {
                     )}
 
                     <div className="text-[10px] text-zinc-500 text-right font-mono">
-                      Logged: {new Date(b.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      Logged: {formatEthTime(b.createdAt, false)}
                     </div>
                   </div>
                 ))}

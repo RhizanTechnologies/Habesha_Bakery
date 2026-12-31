@@ -85,6 +85,50 @@ export function formatGregDate(dateInput: Date | string | number | null | undefi
 }
 
 /**
+ * Formats a Date into Ethiopian 12-hour clock time (6 hours offset from Western time:
+ * e.g. 08:00 AM Western -> 02:00 Morning, 02:00 PM Western -> 08:00 Day).
+ */
+export function formatEthTime(
+  dateInput: Date | string | number | null | undefined,
+  includeSeconds = false,
+  language?: string
+): string {
+  if (!dateInput) return "N/A";
+  try {
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return "N/A";
+
+    const h = d.getHours();
+    const ethHour = ((h + 18) % 12) || 12;
+    const hh = String(ethHour).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    const ss = String(d.getSeconds()).padStart(2, "0");
+
+    let period = "";
+    if (language === "am") {
+      if (h >= 6 && h < 12) period = "ጠዋት";
+      else if (h >= 12 && h < 18) period = "ቀን";
+      else if (h >= 18) period = "ምሽት";
+      else period = "ሌሊት";
+    } else if (language === "om") {
+      if (h >= 6 && h < 12) period = "Ganama";
+      else if (h >= 12 && h < 18) period = "Guyyaa";
+      else if (h >= 18) period = "Galgala";
+      else period = "Halkan";
+    } else {
+      if (h >= 6 && h < 12) period = "Morning";
+      else if (h >= 12 && h < 18) period = "Day";
+      else if (h >= 18) period = "Evening";
+      else period = "Night";
+    }
+
+    return includeSeconds ? `${hh}:${mm}:${ss} ${period}` : `${hh}:${mm} ${period}`;
+  } catch {
+    return String(dateInput);
+  }
+}
+
+/**
  * Pure Ethiopian Calendar formatter
  */
 export function formatPureEthDate(dateInput: Date | string | number | null | undefined, includeTime = false): string {
@@ -99,9 +143,7 @@ export function formatPureEthDate(dateInput: Date | string | number | null | und
 
     if (!includeTime) return dateStr;
 
-    const hours = String(d.getHours()).padStart(2, "0");
-    const minutes = String(d.getMinutes()).padStart(2, "0");
-    return `${dateStr} · ${hours}:${minutes}`;
+    return `${dateStr} · ${formatEthTime(d, false)}`;
   } catch {
     return String(dateInput);
   }

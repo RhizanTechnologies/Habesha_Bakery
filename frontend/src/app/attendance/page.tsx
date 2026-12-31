@@ -7,6 +7,7 @@ import { apiRequest, getFileUrl } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatEthTime } from "@/lib/ethiopianDate";
 import { useConfirm } from "@/components/ConfirmModal";
 import {
   Clock,
@@ -536,7 +537,7 @@ export default function AttendanceManagementPage() {
                       <div className="flex items-center justify-between text-xs bg-[#FAF6F0]/70 p-2.5 rounded-xl border border-[#EDE4D5]/70">
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-bold text-[#2C1B10]">
-                            {punchDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                            {formatEthTime(punchDate, true)}
                           </span>
                           <span className="text-[10px] text-[#8C7361] font-mono">({r.businessDate})</span>
                         </div>
@@ -710,7 +711,7 @@ export default function AttendanceManagementPage() {
                           {/* Punch Timestamp */}
                           <td className="py-3.5 px-4">
                             <div className="font-mono font-bold text-[#2C1B10]">
-                              {punchDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                              {formatEthTime(punchDate, true)}
                             </div>
                             <div className="text-[10px] text-[#8C7361] font-mono">{punchDate.toLocaleDateString()}</div>
                           </td>

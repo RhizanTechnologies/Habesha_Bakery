@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { apiRequest } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatEthTime } from "@/lib/ethiopianDate";
 import { useAuth } from "@/context/AuthContext";
 import {
   Camera,
@@ -302,7 +303,7 @@ export default function AttendanceKioskPage() {
         ctx.fillText(selectedStaff?.fullName || "Staff Face Check-In", 160, 230);
         ctx.font = "14px sans-serif";
         ctx.fillStyle = "#EDE4D5";
-        ctx.fillText(new Date().toLocaleTimeString(), 160, 260);
+        ctx.fillText(formatEthTime(new Date(), true), 160, 260);
       }
       return canvas.toDataURL("image/jpeg", 0.7);
     } catch (e) {
@@ -339,9 +340,9 @@ export default function AttendanceKioskPage() {
         ),
         details: selectedStaff.todayStatus.punchInTime
           ? l(
-              `የመግቢያ ሰዓት፡ ${new Date(selectedStaff.todayStatus.punchInTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
-              `Yeroo seensaa: ${new Date(selectedStaff.todayStatus.punchInTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
-              `Clocked in at: ${new Date(selectedStaff.todayStatus.punchInTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+              `የመግቢያ ሰዓት፡ ${formatEthTime(selectedStaff.todayStatus.punchInTime, false, "am")}`,
+              `Yeroo seensaa: ${formatEthTime(selectedStaff.todayStatus.punchInTime, false, "om")}`,
+              `Clocked in at: ${formatEthTime(selectedStaff.todayStatus.punchInTime, false, "en")}`
             )
           : undefined,
       });
@@ -380,9 +381,9 @@ export default function AttendanceKioskPage() {
           ),
           details: selectedStaff.todayStatus.punchOutTime
             ? l(
-                `የመውጫ ሰዓት፡ ${new Date(selectedStaff.todayStatus.punchOutTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
-                `Yeroo ba'iinsaa: ${new Date(selectedStaff.todayStatus.punchOutTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
-                `Clocked out at: ${new Date(selectedStaff.todayStatus.punchOutTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+                `የመውጫ ሰዓት፡ ${formatEthTime(selectedStaff.todayStatus.punchOutTime, false, "am")}`,
+                `Yeroo ba'iinsaa: ${formatEthTime(selectedStaff.todayStatus.punchOutTime, false, "om")}`,
+                `Clocked out at: ${formatEthTime(selectedStaff.todayStatus.punchOutTime, false, "en")}`
               )
             : undefined,
         });
@@ -515,7 +516,7 @@ export default function AttendanceKioskPage() {
         <div className="flex items-center gap-4">
           <div className="text-right hidden sm:block">
             <div className="text-2xl font-black text-[#F39C12] font-mono tracking-wider">
-              {currentTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+              {formatEthTime(currentTime, true)}
             </div>
             <div className="text-[11px] font-bold text-[#E2C7B4] uppercase tracking-wider">
               {currentTime.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
@@ -808,7 +809,7 @@ export default function AttendanceKioskPage() {
                           <span>
                             {l("የዛሬ ፈረቃ ተጠናቋል", "Hojiin xumurameera", "Shift Completed Today")} (
                             {selectedStaff.todayStatus.punchOutTime
-                              ? new Date(selectedStaff.todayStatus.punchOutTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                              ? formatEthTime(selectedStaff.todayStatus.punchOutTime, false)
                               : ""}
                             )
                           </span>
@@ -819,7 +820,7 @@ export default function AttendanceKioskPage() {
                           <span>
                             {l("ስራ ላይ ገብተዋል", "Hojii seentaniittu", "Clocked In")} (
                             {selectedStaff.todayStatus.punchInTime
-                              ? new Date(selectedStaff.todayStatus.punchInTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                              ? formatEthTime(selectedStaff.todayStatus.punchInTime, false)
                               : ""}
                             )
                           </span>

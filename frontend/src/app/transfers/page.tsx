@@ -7,6 +7,7 @@ import { useBranch } from '../../context/BranchContext';
 import { useConfirm } from '../../components/ConfirmModal';
 import { apiRequest, getCachedApiData } from '../../lib/api';
 import { translateBranchName, translateStatus } from '../../lib/displayTranslations';
+import { formatEthTime } from '../../lib/ethiopianDate';
 import {
   Truck,
   Boxes,
@@ -779,7 +780,7 @@ interface DispatchItemRow {
                     {/* Driver & Timestamp */}
                     <div className="flex items-center justify-between text-[11px] text-[#8C7361] pt-2 border-t border-[#EDE4D5]/60">
                       <span>Driver: <strong className="text-[#4A2E1B]">{t.driverName}</strong></span>
-                      <span>{new Date(t.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                      <span>{formatEthTime(t.createdAt, false, language)}</span>
                     </div>
 
                     {/* Action Button */}
@@ -828,7 +829,7 @@ interface DispatchItemRow {
                           <span className="text-[#E87A18]">{translateBranchName(t.destBranchName, language)}</span>
                         </div>
                         <span className="text-[10px] text-[#8C7361]">
-                          {new Date(t.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {formatEthTime(t.createdAt, false, language)}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 font-bold text-[#2C1B10]">

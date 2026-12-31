@@ -7,6 +7,7 @@ import { Wallet, FileText, DollarSign, FileWarning } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
+import { hasPrivilege } from "@/lib/privileges";
 
 export function PayrollNav() {
   const pathname = usePathname();
@@ -14,10 +15,13 @@ export function PayrollNav() {
   const { user } = useAuth();
   const tabRefs = useRef<{ [key: string]: HTMLAnchorElement | null }>({});
 
-  const isOwner = user?.role === "OWNER";
+  const canManagePayroll =
+    user?.role === "OWNER" ||
+    user?.role === "ADMIN" ||
+    hasPrivilege(user, "access_payroll");
 
   const tabs = [
-    ...(isOwner ? [
+    ...(canManagePayroll ? [
       { label: t('payroll.navPayroll'), href: "/payroll", icon: Wallet },
       { label: t('payroll.navHistory'), href: "/payroll/history", icon: FileText },
     ] : []),

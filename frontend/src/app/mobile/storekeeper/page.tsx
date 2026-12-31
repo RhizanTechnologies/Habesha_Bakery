@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatEthTime } from "@/lib/ethiopianDate";
 import { useBranch } from "@/context/BranchContext";
 import { apiRequest } from "@/lib/api";
 import { useConfirm } from "@/components/ConfirmModal";
@@ -990,7 +991,7 @@ export default function MobileStorekeeperPage() {
                               {m.type === "IN" ? `+${m.quantity}` : `-${m.quantity}`} {m.stockItem?.unitType || ""}
                             </span>
                             <span className="block text-[10px] text-[#8C7361]">
-                              {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                              {formatEthTime(m.createdAt, false, language)}
                             </span>
                           </div>
                         </div>
