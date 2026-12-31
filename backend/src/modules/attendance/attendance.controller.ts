@@ -110,7 +110,7 @@ attendanceRouter.post('/punch', async (req: Request, res: Response) => {
         return res.status(400).json({ error: 'PIN must be exactly 4 numeric digits.' });
       }
 
-      // Find by PIN in the branch (or globally if branch not provided)
+      // Find by PIN in the branch or global/unassigned staff (e.g. ADMIN with branchId=null)
       const query: any = {
         isActive: true,
         requiresAttendance: true,
@@ -118,7 +118,7 @@ attendanceRouter.post('/punch', async (req: Request, res: Response) => {
         role: { not: Role.OWNER },
       };
       if (branchId) {
-        query.branchId = branchId;
+        query.OR = [{ branchId }, { branchId: null }];
       }
       const candidates = await prisma.user.findMany({
         where: query,
@@ -366,7 +366,7 @@ attendanceRouter.get('/staff-list', async (req: Request, res: Response) => {
       role: { not: Role.OWNER },
     };
     if (branchId) {
-      where.branchId = branchId;
+      where.OR = [{ branchId }, { branchId: null }];
     }
 
     const staff = await prisma.user.findMany({
