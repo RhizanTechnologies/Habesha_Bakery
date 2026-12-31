@@ -265,7 +265,7 @@ export class StockMovementsService {
     })
       .then(async (movement) => {
         if (body.loanInfo?.isLoan) {
-          notificationsService.notifyAdminsAndOwners(
+          await notificationsService.notifyAdminsAndOwners(
             stockItem.branchId,
             'STOCK_PURCHASE_LOAN',
             'notifications.stockPurchaseLoanTitle',
@@ -283,7 +283,7 @@ export class StockMovementsService {
           if (type === 'OUT' || type === 'PRODUCTION_USAGE') {
             const actorName = movement.user?.fullName ? `${movement.user.fullName} (${movement.user.role})` : 'Staff';
             const taggedRecipient = receivedBy?.trim() || 'Worker';
-            notificationsService.notifyBranchRoles(
+            await notificationsService.notifyBranchRoles(
               stockItem.branchId,
               [Role.OWNER, Role.ADMIN, Role.STOCK_KEEPER],
               'STOCK_OUTWARD',
@@ -304,7 +304,7 @@ export class StockMovementsService {
           if (type === 'IN') {
             const actorName = movement.user?.fullName ? `${movement.user.fullName} (${movement.user.role})` : 'Storekeeper';
             // Always notify Business Owner when stock is added / imported
-            notificationsService.notifyBranchRoles(
+            await notificationsService.notifyBranchRoles(
               stockItem.branchId,
               [Role.OWNER],
               'STOCK_ADDED',
@@ -322,7 +322,7 @@ export class StockMovementsService {
             ).catch((err) => console.error('[Notification] stockAdded error:', err));
 
             if (movement.status === 'PENDING_CONFIRMATION') {
-              notificationsService.notifyBranchRoles(
+              await notificationsService.notifyBranchRoles(
                 stockItem.branchId,
                 [Role.STOCK_KEEPER],
                 'STOCK_INWARD_ADDED',
@@ -345,7 +345,7 @@ export class StockMovementsService {
             const adjTarget = decimalToNum(adjustTo) ?? current;
             const cleanReason = (reason?.trim() || 'Manual stock count correction').replace(/^\[[-+]\]\s*/, '');
             // Audit Alert: Directly editing stock quantities notifies the Owner immediately
-            notificationsService.notifyBranchRoles(
+            await notificationsService.notifyBranchRoles(
               stockItem.branchId,
               [Role.OWNER],
               'STOCK_ADJUSTED',
@@ -468,7 +468,7 @@ export class StockMovementsService {
     });
 
     if (updated.stockItem) {
-      notificationsService.notifyAdminsAndOwners(
+      await notificationsService.notifyAdminsAndOwners(
         updated.stockItem.branchId,
         'STOCK_CONFIRMED',
         'notifications.stockConfirmedTitle',
@@ -535,7 +535,7 @@ export class StockMovementsService {
     userIdsToNotify.delete(userId);
 
     if (userIdsToNotify.size > 0 && updated.stockItem) {
-      notificationsService.notifyUsers({
+      await notificationsService.notifyUsers({
         userIds: Array.from(userIdsToNotify),
         branchId: updated.stockItem.branchId,
         type: 'STOCK_REJECTED',
@@ -627,7 +627,7 @@ export class StockMovementsService {
 
     // Notify Stock Keepers in this branch
     if (updated.stockItem?.branchId) {
-      notificationsService.notifyBranchRoles(
+      await notificationsService.notifyBranchRoles(
         updated.stockItem.branchId,
         ['STOCK_KEEPER'],
         'STOCK_RESUBMITTED',

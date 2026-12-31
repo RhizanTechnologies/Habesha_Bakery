@@ -143,13 +143,62 @@ function resolvePushContent(type: string, titleKey: string, bodyKey: string, var
       title = 'Loan Rejected';
       body = `Your loan request of ${variables.amount || 0} ETB has been rejected.`;
       break;
+    case 'STOCK_ADDED':
+      title = 'Stock Added';
+      body = `${variables.addedBy || 'Staff'} added ${variables.quantity ?? 0} ${variables.unit || ''} of "${variables.itemName || 'Item'}".`;
+      break;
+    case 'STOCK_ADJUSTED':
+      title = 'Stock Adjusted';
+      body = `${variables.adjustedBy || 'Management'} adjusted "${variables.itemName || 'Item'}" to ${variables.newQuantity ?? variables.quantity ?? 0} ${variables.unit || ''}.`;
+      break;
+    case 'PRODUCTION_COMPLETED':
+      title = 'Fresh Baked Batch Ready';
+      body = `${variables.bakerName || 'Baker'} completed a fresh batch: ${variables.products || 'Products'}.`;
+      break;
+    case 'PRODUCT_CONVERSION_CREATED':
+      title = 'Product Conversion Logged';
+      body = `Converted ${variables.fromQuantity ?? 0} ${variables.fromProductName || 'item'} into ${variables.toQuantity ?? 0} ${variables.toProductName || 'item'}.`;
+      break;
+    case 'CUSTOMER_CREDIT_CREATED':
+      title = 'Customer Credit Recorded';
+      body = `Credit sale of ${variables.amount || 0} ETB recorded for ${variables.customerName || 'customer'}.`;
+      break;
+    case 'UNPAID_DELIVERY':
+      title = 'Unpaid Supplier Delivery';
+      body = `New delivery on credit from ${variables.supplierName || 'supplier'} totaling ${variables.totalAmount || 0} ETB.`;
+      break;
+    case 'DELIVERY_RETURN':
+      title = 'Supplier Delivery Goods Returned';
+      body = `${variables.returnedQuantity ?? 0} pcs of ${variables.productName || 'product'} returned to ${variables.supplierName || 'supplier'}.`;
+      break;
+    case 'PENALTY_ISSUED':
+      title = 'Penalty Notice Issued';
+      body = `A penalty of ${variables.amount || 0} ETB was issued for: ${variables.reason || 'policy violation'}.`;
+      break;
+    case 'PAYROLL_GENERATED':
+      title = 'Monthly Payslip Generated';
+      body = `Your payslip for ${variables.month || ''}/${variables.year || ''} (Net Pay: ${variables.netPay || 0} ETB) is ready for review.`;
+      break;
+    case 'PAYROLL_SIGNED':
+      title = 'Payslip Signed by Employee';
+      body = `${variables.employeeName || 'Employee'} signed their payslip for ${variables.month || ''}/${variables.year || ''}.`;
+      break;
+    case 'PASSWORD_RESET_REQUESTED':
+      title = 'Password Reset Request';
+      body = `${variables.employeeName || 'Staff'} (${variables.phone || ''}) requested a password reset.`;
+      break;
     case 'NOTIFICATION_TEST':
       title = 'Habesha Bakery Notification Test';
-      body = `Web push notifications are working properly on your phone!`;
+      body = `Web push notifications are working properly on your device!`;
       break;
     default:
       if (titleKey) {
-        title = titleKey.replace('notifications.', '').replace(/([A-Z])/g, ' $1').trim();
+        title = titleKey.startsWith('notifications.')
+          ? titleKey.replace('notifications.', '').replace(/([A-Z])/g, ' $1').trim()
+          : titleKey;
+      }
+      if (bodyKey && !bodyKey.startsWith('notifications.')) {
+        body = bodyKey;
       }
       break;
   }
@@ -357,7 +406,7 @@ export class NotificationsService {
       const setting = await prisma.systemSetting.findUnique({
         where: { key: 'ADMIN_RECEIVES_NOTIFICATIONS' },
       });
-      const isEnabled = setting ? setting.value === 'true' : false;
+      const isEnabled = setting ? setting.value === 'true' : true;
       return { data: { adminReceivesAlerts: isEnabled } };
     } catch (err: any) {
       console.error('[NotificationsService] getAdminDelegation error:', err);
@@ -408,8 +457,8 @@ export class NotificationsService {
         },
       });
 
-      // 2. Fetch Owner's global Admin Delegation setting
-      let adminReceivesAlerts = false;
+      // 2. Fetch Owner's global Admin Delegation setting (enabled by default unless explicitly disabled)
+      let adminReceivesAlerts = true;
       const adminSetting = await prisma.systemSetting.findUnique({
         where: { key: 'ADMIN_RECEIVES_NOTIFICATIONS' },
       });

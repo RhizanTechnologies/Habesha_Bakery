@@ -248,12 +248,12 @@ export class StockItemsService {
     });
 
     if (!isHome && initQty > 0 && !effectiveAutoConfirm) {
-      prisma.user.findUnique({
+      await prisma.user.findUnique({
         where: { id: userId },
         select: { fullName: true, role: true },
-      }).then((user) => {
+      }).then(async (user) => {
         const addedBy = user ? `${user.fullName} (${user.role})` : 'Management';
-        notificationsService.notifyBranchRoles(
+        await notificationsService.notifyBranchRoles(
           bid,
           [Role.STOCK_KEEPER],
           'STOCK_INWARD_ADDED',
@@ -667,12 +667,12 @@ export class StockItemsService {
 
     // Notify Stock Keeper ONLY if it is MAIN bakery stock! Never notify for HOME stock!
     if (!isHome) {
-      prisma.user.findUnique({
+      await prisma.user.findUnique({
         where: { id: userId },
         select: { fullName: true, role: true },
-      }).then((user) => {
+      }).then(async (user) => {
         const addedBy = user ? `${user.fullName} (${user.role})` : 'Management';
-        notificationsService.notifyBranchRoles(
+        await notificationsService.notifyBranchRoles(
           item.branchId,
           [Role.STOCK_KEEPER],
           'STOCK_INWARD_ADDED',
@@ -691,7 +691,7 @@ export class StockItemsService {
     }
 
     if (loanInfo && loanInfo.isLoan && !isHome) {
-      notificationsService.notifyAdminsAndOwners(
+      await notificationsService.notifyAdminsAndOwners(
         item.branchId,
         'STOCK_PURCHASE_LOAN',
         'notifications.stockPurchaseLoanTitle',
@@ -765,12 +765,12 @@ export class StockItemsService {
 
     // Notify management & stock keeper only if MAIN bakery stock
     if (item.location !== 'HOME') {
-      prisma.user.findUnique({
+      await prisma.user.findUnique({
         where: { id: userId },
         select: { fullName: true, role: true },
-      }).then((user) => {
+      }).then(async (user) => {
         const takenBy = receivedBy?.trim() || (user ? `${user.fullName} (${user.role})` : 'Staff');
-        notificationsService.notifyBranchRoles(
+        await notificationsService.notifyBranchRoles(
           item.branchId,
           [Role.OWNER, Role.ADMIN, Role.STOCK_KEEPER],
           'STOCK_OUTWARD',

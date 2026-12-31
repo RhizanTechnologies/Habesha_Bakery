@@ -227,7 +227,7 @@ export class AuthService {
         },
       });
 
-      notificationsService.notifyAdminsAndOwners(
+      await notificationsService.notifyAdminsAndOwners(
         user.branchId,
         'PASSWORD_RESET_REQUESTED',
         'notifications.passwordResetRequestedTitle',

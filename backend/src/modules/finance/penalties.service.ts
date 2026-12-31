@@ -80,7 +80,7 @@ export class PenaltiesService {
       include: { user: { select: { id: true, fullName: true, phone: true } } },
     });
 
-    notificationsService.notifyUser(
+    await notificationsService.notifyUser(
       userId,
       'PENALTY_ISSUED',
       'notifications.penaltyIssuedTitle',
@@ -139,7 +139,7 @@ export class PenaltiesService {
       include: { user: { select: { id: true, fullName: true, phone: true } } },
     });
 
-    notificationsService.notifyUser(
+    await notificationsService.notifyUser(
       updated.userId,
       'PENALTY_ISSUED',
       'notifications.penaltyIssuedTitle',

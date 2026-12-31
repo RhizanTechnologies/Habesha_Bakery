@@ -148,7 +148,7 @@ export class ProductConversionsService {
 
     ProductsService.clearCache();
 
-    notificationsService.notifyBranchRoles(
+    await notificationsService.notifyBranchRoles(
       bid,
       [Role.OWNER, Role.ADMIN],
       'PRODUCT_CONVERSION_CREATED',

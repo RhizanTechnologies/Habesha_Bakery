@@ -155,7 +155,7 @@ export class PayrollService {
         return createdRecord;
       });
 
-      notificationsService.notifyUser(
+      await notificationsService.notifyUser(
         record.userId,
         'PAYROLL_GENERATED',
         'notifications.payrollGeneratedTitle',
@@ -289,7 +289,7 @@ export class PayrollService {
     });
 
     if (userId === updated.userId) {
-      notificationsService.notifyAdminsAndOwners(
+      await notificationsService.notifyAdminsAndOwners(
         updated.user.branchId,
         'PAYROLL_SIGNED',
         'notifications.payrollSignedTitle',

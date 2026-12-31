@@ -1038,7 +1038,7 @@ export class DailySessionsService {
       const submitter = await prisma.user.findUnique({ where: { id: userId }, select: { fullName: true } });
       const branch = await prisma.branch.findUnique({ where: { id: session.branchId }, select: { name: true } });
       const dateFormatted = updated.date.toISOString().slice(0, 10);
-      notificationsService.notifyBranchRoles(
+      await notificationsService.notifyBranchRoles(
         session.branchId,
         [Role.OWNER],
         'DAILY_CLOSE_SUBMITTED',
@@ -1464,7 +1464,7 @@ export class DailySessionsService {
         });
         const adminIds = branchAdmins.map((a) => a.id);
         if (adminIds.length > 0) {
-          notificationsService.notifyUsers({
+          await notificationsService.notifyUsers({
             userIds: adminIds,
             branchId: updated.branchId,
             type: 'DAILY_CLOSE_APPROVED',

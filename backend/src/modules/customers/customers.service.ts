@@ -474,7 +474,7 @@ export class CustomersService {
 
     ProductsService.clearCache();
 
-    notificationsService.notifyBranchRoles(
+    await notificationsService.notifyBranchRoles(
       bid,
       [Role.OWNER, Role.ADMIN],
       'CUSTOMER_CREDIT_CREATED',

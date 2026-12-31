@@ -273,7 +273,7 @@ export class SupplierDeliveriesService {
             return acc + Math.max(0, net * Number(d.unitBuyPrice) - Number(d.paidAmount));
           }, 0);
 
-          notificationsService.notifyAdminsAndOwners(
+          await notificationsService.notifyAdminsAndOwners(
             targetBranchId,
             'UNPAID_DELIVERY',
             'notifications.unpaidDeliveryTitle',
@@ -359,7 +359,7 @@ export class SupplierDeliveriesService {
     });
 
     if (!delivery.isPaid) {
-      notificationsService.notifyAdminsAndOwners(
+      await notificationsService.notifyAdminsAndOwners(
         targetBranchId,
         'UNPAID_DELIVERY',
         'notifications.unpaidDeliveryTitle',
@@ -441,7 +441,7 @@ export class SupplierDeliveriesService {
     });
 
     if (body.returnedQuantity !== undefined && body.returnedQuantity > 0) {
-      notificationsService.notifyAdminsAndOwners(
+      await notificationsService.notifyAdminsAndOwners(
         delivery.session?.branchId,
         'DELIVERY_RETURN',
         'notifications.deliveryReturnTitle',

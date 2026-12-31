@@ -298,7 +298,7 @@ export class LoansService {
 
     const isStaffLoan = ['EMPLOYEE', 'STAFF_LOAN', 'SALARY_ADVANCE'].includes(loan.type) && Boolean(loan.userId);
     if (isStaffLoan && loan.userId) {
-      notificationsService.notifyUser(
+      await notificationsService.notifyUser(
         loan.userId,
         'LOAN_ISSUED',
         'notifications.loanIssuedTitle',
@@ -367,7 +367,7 @@ export class LoansService {
 
     const isStaffLoan = ['EMPLOYEE', 'STAFF_LOAN', 'SALARY_ADVANCE'].includes(updated.type) && Boolean(updated.userId);
     if (isStaffLoan && updated.userId) {
-      notificationsService.notifyUser(
+      await notificationsService.notifyUser(
         updated.userId,
         'LOAN_APPROVED',
         'notifications.loanApprovedTitle',
@@ -397,7 +397,7 @@ export class LoansService {
 
     const isStaffLoan = ['EMPLOYEE', 'STAFF_LOAN', 'SALARY_ADVANCE'].includes(updated.type) && Boolean(updated.userId);
     if (isStaffLoan && updated.userId) {
-      notificationsService.notifyUser(
+      await notificationsService.notifyUser(
         updated.userId,
         'LOAN_REJECTED',
         'notifications.loanRejectedTitle',

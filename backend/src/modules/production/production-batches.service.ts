@@ -273,7 +273,7 @@ export class ProductionBatchesService {
       const productSummaries = (result.items || [])
         .map((i: any) => `${i.product?.name || 'Product'} (${i.quantityProduced})`)
         .join(', ');
-      notificationsService.notifyBranchRoles(
+      await notificationsService.notifyBranchRoles(
         bid,
         [Role.ADMIN, Role.OWNER],
         'PRODUCTION_COMPLETED',
