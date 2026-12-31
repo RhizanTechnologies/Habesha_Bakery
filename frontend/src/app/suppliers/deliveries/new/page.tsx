@@ -258,7 +258,35 @@ function NewDeliveryContent() {
   const canProceedFromStep1 = Boolean(supplierId);
 
   // Step 2 Validation
-  const canProceedFromStep2 = selectedItemsList.length > 0 && totalCost > 0;
+  const itemsMissingBuyPrice = useMemo(
+    () => selectedItemsList.filter((item) => !item.buyPrice || item.buyPrice <= 0),
+    [selectedItemsList]
+  );
+  const canProceedFromStep2 = selectedItemsList.length > 0 && itemsMissingBuyPrice.length === 0 && totalCost > 0;
+
+  const [showStep2Errors, setShowStep2Errors] = useState(false);
+
+  const handleStep2Next = () => {
+    if (selectedItemsList.length === 0) {
+      setShowStep2Errors(true);
+      toast.warning(
+        t('suppliers.toastAddProductRequired') || 'Please enter a quantity (*) for at least one product before proceeding.'
+      );
+      return;
+    }
+    if (itemsMissingBuyPrice.length > 0) {
+      setShowStep2Errors(true);
+      const names = itemsMissingBuyPrice.map((i) => (i.product ? getItemName(i.product) : 'Product')).slice(0, 3).join(', ');
+      const suffix = itemsMissingBuyPrice.length > 3 ? ` (+${itemsMissingBuyPrice.length - 3} more)` : '';
+      toast.warning(
+        `Please enter the required Buy Rate (*) for: ${names}${suffix}`
+      );
+      return;
+    }
+    setShowStep2Errors(false);
+    setCurrentStep(3);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Form Submission
   const handleSubmit = async (e?: React.FormEvent) => {
@@ -642,7 +670,7 @@ function NewDeliveryContent() {
                       <div className="mt-3 pt-2.5 border-t border-[#F4ECE1] space-y-2">
                         <div>
                           <label className="text-[10px] font-bold text-[#8C7361] uppercase block mb-1">
-                            {t('suppliers.qtyReceived')}
+                            {t('suppliers.qtyReceived')} <span className="text-rose-500 font-black">*</span>
                           </label>
                           <div className="flex items-center gap-1.5">
                             <Button
@@ -683,7 +711,7 @@ function NewDeliveryContent() {
                         <div className="grid grid-cols-2 gap-2">
                           <div>
                             <label className="text-[10px] font-bold text-[#8C7361] uppercase block mb-0.5">
-                              {t('suppliers.buyRate')} (ETB)
+                              {t('suppliers.buyRate')} (ETB) <span className="text-rose-500 font-black">*</span>
                             </label>
                             <Input
                               type="number"
@@ -693,8 +721,15 @@ function NewDeliveryContent() {
                               placeholder="0.00"
                               value={entry.buyPrice}
                               onChange={(e) => updateProductEntry(prod.id, 'buyPrice', e.target.value)}
-                              className="h-9 text-xs font-mono rounded-xl border-[#EDE4D5] bg-white"
+                              className={`h-9 text-xs font-mono rounded-xl bg-white ${
+                                isSelected && showStep2Errors && (parseFloat(entry.buyPrice) || 0) <= 0
+                                  ? 'border-rose-500 ring-2 ring-rose-500/20'
+                                  : 'border-[#EDE4D5]'
+                              }`}
                             />
+                            {isSelected && showStep2Errors && (parseFloat(entry.buyPrice) || 0) <= 0 && (
+                              <p className="text-[10px] font-bold text-rose-600 mt-0.5">Required *</p>
+                            )}
                           </div>
                           <div>
                             <label className="text-[10px] font-bold text-[#8C7361] uppercase block mb-0.5">
@@ -750,14 +785,12 @@ function NewDeliveryContent() {
                 <Button
                   type="button"
                   size="lg"
-                  disabled={!canProceedFromStep2}
-                  onClick={() => {
-                    if (canProceedFromStep2) {
-                      setCurrentStep(3);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }
-                  }}
-                  className="h-12 px-6 rounded-xl bg-[#4A2E1B] hover:bg-[#3D2516] text-white font-extrabold text-sm flex items-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
+                  onClick={handleStep2Next}
+                  className={`h-12 px-6 rounded-xl text-white font-extrabold text-sm flex items-center gap-2 shadow-md cursor-pointer transition-all ${
+                    canProceedFromStep2
+                      ? 'bg-[#4A2E1B] hover:bg-[#3D2516]'
+                      : 'bg-[#4A2E1B]/70 hover:bg-[#4A2E1B]/85'
+                  }`}
                 >
                   <span>{t('suppliers.nextReviewProducts')} ({selectedItemsList.length})</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
@@ -784,14 +817,12 @@ function NewDeliveryContent() {
                 <Button
                   type="button"
                   size="lg"
-                  disabled={!canProceedFromStep2}
-                  onClick={() => {
-                    if (canProceedFromStep2) {
-                      setCurrentStep(3);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }
-                  }}
-                  className="flex-1 h-12 rounded-xl bg-[#4A2E1B] hover:bg-[#3D2516] text-white font-black text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
+                  onClick={handleStep2Next}
+                  className={`flex-1 h-12 rounded-xl text-white font-black text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer transition-all ${
+                    canProceedFromStep2
+                      ? 'bg-[#4A2E1B] hover:bg-[#3D2516]'
+                      : 'bg-[#4A2E1B]/70 hover:bg-[#4A2E1B]/85'
+                  }`}
                 >
                   <span className="truncate">
                     {canProceedFromStep2
